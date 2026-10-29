@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Clinic Admin &mdash; Token Queue</title>
+  <link rel="stylesheet" href="css/style.css" />
+  <style>
+    table { width: 100%; border-collapse: collapse; margin-top: 4px; }
+    th, td { text-align: left; padding: 10px 8px; border-bottom: 1px solid var(--border); font-size: 0.92rem; }
+    th { color: var(--muted); font-weight: 600; font-size: 0.8rem; text-transform: uppercase; letter-spacing: 0.02em; }
+    .summary-row { display: flex; gap: 18px; margin-bottom: 18px; flex-wrap: wrap; }
+    .summary-stat { background: var(--teal-light); border-radius: 10px; padding: 10px 16px; min-width: 100px; }
+    .summary-stat .num { font-size: 1.3rem; font-weight: 800; color: var(--teal-dark); }
+    .summary-stat .label { font-size: 0.78rem; color: var(--muted); }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <span class="brand-mark">+</span>
+      <span>Clinic Admin</span>
+    </div>
+    <nav class="tabs" id="nav-tabs" hidden>
+      <button class="tab-btn" id="admin-logout-btn">Log Out</button>
+    </nav>
+  </header>
+
+  <main class="container">
+    <section id="view-admin-login" class="view card narrow">
+      <h1>Admin Login</h1>
+      <p class="muted">Enter the clinic admin key to manage today's token queue.</p>
+      <form id="admin-login-form">
+        <label for="admin-key-input">Admin key</label>
+        <input id="admin-key-input" type="password" required />
+        <p class="field-error" id="admin-login-error"></p>
+        <button type="submit" class="btn primary">Log In</button>
+      </form>
+    </section>
+
+    <section id="view-admin-dash" class="view" hidden>
+      <div class="card">
+        <h2>Token Queue</h2>
+
+        <div class="field-group">
+          <label>Date</label>
+          <div class="date-row">
+            <button type="button" id="admin-today-btn" class="btn chip active">Today</button>
+            <input type="date" id="admin-date-input" />
+          </div>
+        </div>
+
+        <div class="field-group">
+          <label>Session</label>
+          <div class="radio-row">
+            <label class="radio-pill">
+              <input type="radio" name="admin_slot" value="morning" checked />
+              <span>Morning</span>
+            </label>
+            <label class="radio-pill">
+              <input type="radio" name="admin_slot" value="evening" />
+              <span>Evening</span>
+            </label>
+          </div>
+        </div>
+
+        <div class="summary-row" id="admin-summary"></div>
+
+        <table>
+          <thead>
+            <tr>
+              <th>Token</th>
+              <th>Phone</th>
+              <th>Visit Type</th>
+              <th>Status</th>
+              <th></th>
+            </tr>
+          </thead>
+          <tbody id="admin-table-body"></tbody>
+        </table>
+        <p class="muted" id="admin-empty" hidden>No tokens issued for this session yet.</p>
+      </div>
+    </section>
+  </main>
+
+  <script src="js/admin.js"></script>
+</body>
+</html>

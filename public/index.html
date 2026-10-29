@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Clinic Token Booking</title>
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <span class="brand-mark">+</span>
+      <span>Clinic Token Booking</span>
+    </div>
+    <nav class="tabs" id="nav-tabs" hidden>
+      <button class="tab-btn active" data-view="booking">New Booking</button>
+      <button class="tab-btn" data-view="appointments">My Appointments</button>
+      <button class="tab-btn" id="logout-btn">Switch Number</button>
+    </nav>
+  </header>
+
+  <main class="container">
+
+    <!-- LOGIN -->
+    <section id="view-login" class="view card narrow">
+      <h1>Welcome</h1>
+      <p class="muted">Enter your phone number to book or manage your token.</p>
+      <form id="login-form">
+        <label for="phone-input">Phone number</label>
+        <input id="phone-input" type="tel" inputmode="numeric" placeholder="e.g. 9876543210" required />
+        <p class="field-error" id="login-error"></p>
+        <button type="submit" class="btn primary">Continue</button>
+      </form>
+    </section>
+
+    <!-- BOOKING -->
+    <section id="view-booking" class="view" hidden>
+      <div class="card">
+        <h2>Book a Token</h2>
+
+        <div class="field-group">
+          <label>Visit type</label>
+          <div class="radio-row">
+            <label class="radio-pill">
+              <input type="radio" name="visit_type" value="first_visit" checked />
+              <span>First Visit</span>
+            </label>
+            <label class="radio-pill">
+              <input type="radio" name="visit_type" value="review" />
+              <span>Review</span>
+            </label>
+          </div>
+        </div>
+
+        <div class="field-group">
+          <label>Date</label>
+          <div class="date-row">
+            <button type="button" id="today-btn" class="btn chip active">Today</button>
+            <input type="date" id="date-input" />
+          </div>
+          <p class="muted small" id="date-label"></p>
+        </div>
+
+        <div class="field-group">
+          <label>Session</label>
+          <div class="slot-grid" id="slot-grid">
+            <button type="button" class="slot-card" data-slot="morning">
+              <div class="slot-name">Morning</div>
+              <div class="slot-count" data-field="available">--</div>
+              <div class="slot-cap muted small" data-field="capacity-label">of 30 tokens</div>
+            </button>
+            <button type="button" class="slot-card" data-slot="evening">
+              <div class="slot-name">Evening</div>
+              <div class="slot-count" data-field="available">--</div>
+              <div class="slot-cap muted small" data-field="capacity-label">of 50 tokens</div>
+            </button>
+          </div>
+        </div>
+
+        <p class="field-error" id="booking-error"></p>
+        <button type="button" id="confirm-btn" class="btn primary wide" disabled>Confirm Booking</button>
+      </div>
+    </section>
+
+    <!-- SUCCESS -->
+    <section id="view-success" class="view" hidden>
+      <div class="card narrow center">
+        <div class="token-badge" id="success-token">#--</div>
+        <h2>Token Confirmed</h2>
+        <p class="muted" id="success-details"></p>
+        <div class="btn-row">
+          <button type="button" class="btn" id="success-another">Book Another</button>
+          <button type="button" class="btn primary" id="success-view">View My Appointments</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- APPOINTMENTS -->
+    <section id="view-appointments" class="view" hidden>
+      <div class="card">
+        <h2>My Appointments</h2>
+        <div id="appointments-list" class="appt-list"></div>
+        <p class="muted" id="appointments-empty" hidden>No appointments yet.</p>
+      </div>
+    </section>
+
+  </main>
+
+  <script src="js/app.js"></script>
+</body>
+</html>

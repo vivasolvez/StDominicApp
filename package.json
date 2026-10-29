@@ -1,0 +1,14 @@
+{
+  "name": "clinic-ticketing",
+  "version": "1.0.0",
+  "description": "Online token booking system for clinic patients",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node server.js"
+  },
+  "dependencies": {
+    "better-sqlite3": "^13.0.3",
+    "express": "^4.21.0"
+  }
+}
