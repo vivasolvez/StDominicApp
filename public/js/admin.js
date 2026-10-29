@@ -131,11 +131,13 @@
       const visitLabel = appt.visit_type === 'first_visit' ? 'First Visit' : 'Review';
       tr.innerHTML = `
         <td>#${appt.token_number}</td>
+        <td></td>
         <td>${appt.phone}</td>
         <td>${visitLabel}</td>
         <td><span class="badge ${appt.status}">${appt.status === 'confirmed' ? 'Confirmed' : 'Cancelled'}</span></td>
         <td></td>
       `;
+      tr.children[1].textContent = appt.patient_name;
       if (appt.status === 'confirmed') {
         const cancelBtn = document.createElement('button');
         cancelBtn.className = 'btn danger';

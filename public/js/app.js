@@ -4,6 +4,7 @@
     date: todayStr(),
     slot: null,
     visitType: 'first_visit',
+    patientName: '',
   };
 
   const views = {
@@ -11,11 +12,18 @@
     booking: document.getElementById('view-booking'),
     success: document.getElementById('view-success'),
     appointments: document.getElementById('view-appointments'),
+    about: document.getElementById('view-about'),
   };
   const navTabs = document.getElementById('nav-tabs');
 
   function todayStr() {
     return new Date().toLocaleDateString('en-CA');
+  }
+
+  function maxBookingDateStr() {
+    const dt = new Date();
+    dt.setDate(dt.getDate() + 9); // today + next 9 days = 10-day window
+    return dt.toLocaleDateString('en-CA');
   }
 
   function showView(name) {
@@ -48,14 +56,6 @@
     enterApp();
   });
 
-  document.getElementById('logout-btn').addEventListener('click', () => {
-    state.phone = null;
-    localStorage.removeItem('clinic_phone');
-    navTabs.hidden = true;
-    phoneInput.value = '';
-    showView('login');
-  });
-
   function enterApp() {
     navTabs.hidden = false;
     showView('booking');
@@ -79,11 +79,13 @@
   const slotGrid = document.getElementById('slot-grid');
   const bookingError = document.getElementById('booking-error');
   const confirmBtn = document.getElementById('confirm-btn');
+  const nameInput = document.getElementById('patient-name-input');
 
   function initBookingView() {
     state.date = todayStr();
     state.slot = null;
     dateInput.min = todayStr();
+    dateInput.max = maxBookingDateStr();
     dateInput.value = state.date;
     todayBtn.classList.add('active');
     bookingError.textContent = '';
@@ -106,6 +108,10 @@
 
   dateInput.addEventListener('change', () => {
     if (!dateInput.value) return;
+    if (dateInput.value < dateInput.min || dateInput.value > dateInput.max) {
+      dateInput.value = state.date;
+      return;
+    }
     state.date = dateInput.value;
     todayBtn.classList.toggle('active', state.date === todayStr());
     state.slot = null;
@@ -168,6 +174,11 @@
   confirmBtn.addEventListener('click', async () => {
     if (!state.slot) return;
     bookingError.textContent = '';
+    const patientName = nameInput.value.trim();
+    if (patientName.length < 2) {
+      bookingError.textContent = 'Enter the patient name.';
+      return;
+    }
     confirmBtn.disabled = true;
     try {
       const res = await fetch('/api/book', {
@@ -175,6 +186,7 @@
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
           phone: state.phone,
+          patient_name: patientName,
           visit_type: state.visitType,
           appt_date: state.date,
           slot: state.slot,
@@ -196,7 +208,7 @@
     const visitLabel = data.visit_type === 'first_visit' ? 'First Visit' : 'Review';
     const slotLabel = data.slot === 'morning' ? 'Morning' : 'Evening';
     document.getElementById('success-details').textContent =
-      `${visitLabel} · ${fmtDate(data.appt_date)} · ${slotLabel} session`;
+      `${data.patient_name} · ${visitLabel} · ${fmtDate(data.appt_date)} · ${slotLabel} session`;
     showView('success');
   }
 
@@ -236,10 +248,22 @@
 
     const main = document.createElement('div');
     main.className = 'appt-main';
-    main.innerHTML = `
-      <span class="appt-token">Token #${appt.token_number}</span>
-      <span class="appt-meta">${visitLabel} · ${fmtDate(appt.appt_date)} · ${slotLabel}</span>
-    `;
+
+    const tokenSpan = document.createElement('span');
+    tokenSpan.className = 'appt-token';
+    tokenSpan.textContent = `Token #${appt.token_number}`;
+
+    const nameSpan = document.createElement('span');
+    nameSpan.className = 'appt-meta';
+    nameSpan.textContent = appt.patient_name;
+
+    const metaSpan = document.createElement('span');
+    metaSpan.className = 'appt-meta';
+    metaSpan.textContent = `${visitLabel} · ${fmtDate(appt.appt_date)} · ${slotLabel}`;
+
+    main.appendChild(tokenSpan);
+    main.appendChild(nameSpan);
+    main.appendChild(metaSpan);
 
     const right = document.createElement('div');
     right.style.display = 'flex';

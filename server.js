@@ -9,8 +9,16 @@ app.use(express.static(path.join(__dirname, 'public')));
 const SLOT_CAPACITY = { morning: 30, evening: 50 };
 const ADMIN_KEY = process.env.ADMIN_KEY || 'clinic123';
 
+const BOOKING_WINDOW_DAYS = 10;
+
 function todayStr() {
   return new Date().toLocaleDateString('en-CA'); // YYYY-MM-DD, local time
+}
+
+function maxBookingDateStr() {
+  const dt = new Date();
+  dt.setDate(dt.getDate() + BOOKING_WINDOW_DAYS - 1);
+  return dt.toLocaleDateString('en-CA');
 }
 
 function isValidDate(str) {
@@ -19,6 +27,10 @@ function isValidDate(str) {
 
 function isValidPhone(phone) {
   return typeof phone === 'string' && /^\d{7,15}$/.test(phone.trim());
+}
+
+function isValidName(name) {
+  return typeof name === 'string' && name.trim().length >= 2 && name.trim().length <= 100;
 }
 
 function slotCounts(appt_date, slot) {
@@ -53,7 +65,7 @@ app.get('/api/availability', (req, res) => {
 });
 
 // --- Patient: book a token ---
-const bookTxn = db.transaction((phone, visit_type, appt_date, slot) => {
+const bookTxn = db.transaction((phone, patient_name, visit_type, appt_date, slot) => {
   const counts = slotCounts(appt_date, slot);
   if (counts.available <= 0) {
     throw new Error('FULL');
@@ -61,25 +73,28 @@ const bookTxn = db.transaction((phone, visit_type, appt_date, slot) => {
   const token_number = counts.maxToken + 1;
   const info = db
     .prepare(
-      `INSERT INTO appointments (phone, visit_type, appt_date, slot, token_number, status)
-       VALUES (?, ?, ?, ?, ?, 'confirmed')`
+      `INSERT INTO appointments (phone, patient_name, visit_type, appt_date, slot, token_number, status)
+       VALUES (?, ?, ?, ?, ?, ?, 'confirmed')`
     )
-    .run(phone, visit_type, appt_date, slot, token_number);
+    .run(phone, patient_name, visit_type, appt_date, slot, token_number);
   return { id: info.lastInsertRowid, token_number };
 });
 
 app.post('/api/book', (req, res) => {
-  const { phone, visit_type, appt_date, slot } = req.body || {};
+  const { phone, patient_name, visit_type, appt_date, slot } = req.body || {};
 
   if (!isValidPhone(phone)) return res.status(400).json({ error: 'Invalid phone number' });
+  if (!isValidName(patient_name)) return res.status(400).json({ error: 'Invalid patient name' });
   if (!['first_visit', 'review'].includes(visit_type))
     return res.status(400).json({ error: 'Invalid visit type' });
   if (!isValidDate(appt_date)) return res.status(400).json({ error: 'Invalid date' });
   if (appt_date < todayStr()) return res.status(400).json({ error: 'Cannot book a past date' });
+  if (appt_date > maxBookingDateStr())
+    return res.status(400).json({ error: `Cannot book more than ${BOOKING_WINDOW_DAYS} days ahead` });
   if (!['morning', 'evening'].includes(slot)) return res.status(400).json({ error: 'Invalid slot' });
 
   try {
-    const result = bookTxn(phone.trim(), visit_type, appt_date, slot);
+    const result = bookTxn(phone.trim(), patient_name.trim(), visit_type, appt_date, slot);
     const counts = slotCounts(appt_date, slot);
     res.json({
       id: result.id,
@@ -87,6 +102,7 @@ app.post('/api/book', (req, res) => {
       appt_date,
       slot,
       visit_type,
+      patient_name: patient_name.trim(),
       available: counts.available,
       capacity: counts.capacity,
     });
@@ -106,7 +122,7 @@ app.get('/api/my-appointments', (req, res) => {
 
   const rows = db
     .prepare(
-      `SELECT id, visit_type, appt_date, slot, token_number, status, created_at
+      `SELECT id, patient_name, visit_type, appt_date, slot, token_number, status, created_at
        FROM appointments WHERE phone = ?
        ORDER BY appt_date DESC, token_number DESC`
     )
@@ -146,7 +162,7 @@ app.get('/api/admin/appointments', requireAdmin, (req, res) => {
 
   const rows = db
     .prepare(
-      `SELECT id, phone, visit_type, token_number, status, created_at, cancelled_at
+      `SELECT id, phone, patient_name, visit_type, token_number, status, created_at, cancelled_at
        FROM appointments WHERE appt_date = ? AND slot = ?
        ORDER BY token_number ASC`
     )

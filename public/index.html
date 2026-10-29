@@ -9,13 +9,12 @@
 <body>
   <header class="topbar">
     <div class="brand">
-      <span class="brand-mark">+</span>
-      <span>Clinic Token Booking</span>
+      <a href="/"><img src="images/logo.png" alt="St. Dominic Clinic" class="brand-logo" /></a>
     </div>
     <nav class="tabs" id="nav-tabs" hidden>
       <button class="tab-btn active" data-view="booking">New Booking</button>
       <button class="tab-btn" data-view="appointments">My Appointments</button>
-      <button class="tab-btn" id="logout-btn">Switch Number</button>
+      <button class="tab-btn" data-view="about">About</button>
     </nav>
   </header>
 
@@ -37,6 +36,11 @@
     <section id="view-booking" class="view" hidden>
       <div class="card">
         <h2>Book a Token</h2>
+
+        <div class="field-group">
+          <label for="patient-name-input">Patient name</label>
+          <input id="patient-name-input" type="text" placeholder="Full name" maxlength="100" />
+        </div>
 
         <div class="field-group">
           <label>Visit type</label>
@@ -101,6 +105,31 @@
         <h2>My Appointments</h2>
         <div id="appointments-list" class="appt-list"></div>
         <p class="muted" id="appointments-empty" hidden>No appointments yet.</p>
+      </div>
+    </section>
+
+    <!-- ABOUT -->
+    <section id="view-about" class="view" hidden>
+      <div class="card">
+        <h2>About</h2>
+        <div class="doctor-row">
+          <img src="images/doctor.jpg" alt="Dr. K. Damodaran" class="doctor-photo" />
+          <div>
+            <div class="doctor-name">Dr. K. Damodaran</div>
+            <div class="muted">Orthopedic Surgeon</div>
+          </div>
+        </div>
+
+        <div class="about-info">
+          <div class="about-row">
+            <span class="about-label">Address</span>
+            <span>St. Dominic Ortho Clinic, Mannarakad</span>
+          </div>
+          <div class="about-row">
+            <span class="about-label">Phone</span>
+            <span>04924-225888, 95263 15888</span>
+          </div>
+        </div>
       </div>
     </section>
 
