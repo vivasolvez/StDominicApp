@@ -26,9 +26,29 @@ variable before starting the server:
 ADMIN_KEY=your-secret npm start
 ```
 
+## Install on a phone (PWA)
+
+The patient site is an installable web app (manifest + service worker), so
+patients can add it to their home screen from the link — no app store.
+
+- **Android (Chrome):** an **Install** button appears in the top bar; tap it.
+- **iPhone (Safari):** a hint appears — tap **Share → Add to Home Screen**.
+
+Installing needs HTTPS (Render provides it; `localhost` also works for
+testing). The service worker is network-first and never caches `/api/`
+calls, so bookings are always live; the app shell still opens offline.
+App and favicon icons live in `public/icons/`, cropped from the SDC mark in
+`public/images/logo.png`.
+
+Patients can also **download their token** as an image from the
+confirmation screen or from My Appointments.
+
 ## Notes
 
 - Data is stored locally in `data/clinic.db` (SQLite).
+- Each phone number can have only one confirmed session per date and cannot
+  book on two consecutive days (today and the very next day). Cancelled
+  bookings do not count.
 - Phone number login has no verification (no OTP/SMS) — it's treated as a
   trusted identifier, per the current scope. Add real OTP verification
   later if this goes to production with untrusted traffic.

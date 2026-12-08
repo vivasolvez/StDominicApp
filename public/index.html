@@ -2,8 +2,18 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Clinic Token Booking</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>St. Dominic Clinic – Token Booking</title>
+  <meta name="description" content="Book and manage your token at St. Dominic Ortho Clinic." />
+  <meta name="theme-color" content="#0c7c6e" />
+  <link rel="manifest" href="/manifest.webmanifest" />
+  <link rel="icon" href="/icons/favicon.ico" sizes="any" />
+  <link rel="icon" href="/icons/favicon-32.png" type="image/png" sizes="32x32" />
+  <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-title" content="SDC Tokens" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
   <link rel="stylesheet" href="css/style.css" />
 </head>
 <body>
@@ -11,70 +21,110 @@
     <div class="brand">
       <a href="/"><img src="images/logo.png" alt="St. Dominic Clinic" class="brand-logo" /></a>
     </div>
-    <nav class="tabs" id="nav-tabs" hidden>
-      <button class="tab-btn active" data-view="booking">New Booking</button>
-      <button class="tab-btn" data-view="appointments">My Appointments</button>
-      <button class="tab-btn" data-view="about">About</button>
-    </nav>
+    <div class="topbar-actions">
+      <button type="button" class="btn chip install-btn" id="install-btn" hidden>
+        <span class="btn-icon-inline">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg>
+        </span>
+        <span data-i18n="installApp">Install</span>
+      </button>
+      <div class="lang-switch" id="lang-switch">
+        <button type="button" class="lang-btn" data-lang="en">EN</button>
+        <button type="button" class="lang-btn" data-lang="ml">മല</button>
+      </div>
+    </div>
   </header>
+
+  <div class="ios-install-hint" id="ios-install-hint" hidden>
+    <span data-i18n="iosInstallHint">Install this app: tap Share, then “Add to Home Screen”.</span>
+    <button type="button" class="ios-install-close" id="ios-install-close" aria-label="Close">&times;</button>
+  </div>
 
   <main class="container">
 
     <!-- LOGIN -->
     <section id="view-login" class="view card narrow">
-      <h1>Welcome</h1>
-      <p class="muted">Enter your phone number to book or manage your token.</p>
+      <h1 data-i18n="loginTitle">Welcome</h1>
+      <p class="muted" data-i18n="loginSubtitle">Enter your phone number to book or manage your token.</p>
       <form id="login-form">
-        <label for="phone-input">Phone number</label>
-        <input id="phone-input" type="tel" inputmode="numeric" placeholder="e.g. 9876543210" required />
+        <label for="phone-input" data-i18n="phoneLabel">Phone number</label>
+        <input id="phone-input" type="tel" inputmode="numeric" data-i18n-ph="phonePlaceholder" placeholder="e.g. 9876543210" required />
         <p class="field-error" id="login-error"></p>
-        <button type="submit" class="btn primary">Continue</button>
+        <button type="submit" class="btn primary wide" data-i18n="continueBtn">Continue</button>
       </form>
     </section>
 
-    <!-- BOOKING -->
+    <!-- BOOKING (home) -->
     <section id="view-booking" class="view" hidden>
+
+      <div class="hero-card">
+        <div class="hero-top">
+          <div class="hero-avatar" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="3.5"/><path d="M4.5 20c1.4-3.4 4.3-5.5 7.5-5.5s6.1 2.1 7.5 5.5"/></svg>
+          </div>
+          <div class="hero-greeting">
+            <div class="hero-phone" id="hero-phone"></div>
+          </div>
+        </div>
+      </div>
+
+      <a href="#" class="banner-pill" id="upcoming-banner" hidden>
+        <span class="banner-icon">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4M9 15l2 2 4-4"/></svg>
+        </span>
+        <span class="banner-text" id="upcoming-banner-text"></span>
+        <span class="banner-arrow">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+        </span>
+      </a>
+
       <div class="card">
-        <h2>Book a Token</h2>
+        <h2 data-i18n="bookingTitle">Book a Token</h2>
 
         <div class="field-group">
-          <label for="patient-name-input">Patient name</label>
-          <input id="patient-name-input" type="text" placeholder="Full name" maxlength="100" />
+          <label for="patient-name-input" data-i18n="patientNameLabel">Patient name</label>
+          <input id="patient-name-input" type="text" data-i18n-ph="patientNamePlaceholder" placeholder="Full name" maxlength="100" />
         </div>
 
         <div class="field-group">
-          <label>Visit type</label>
+          <label data-i18n="visitTypeLabel">Visit type</label>
           <div class="radio-row">
             <label class="radio-pill">
               <input type="radio" name="visit_type" value="first_visit" checked />
-              <span>First Visit</span>
+              <span data-i18n="firstVisit">First Visit</span>
             </label>
             <label class="radio-pill">
               <input type="radio" name="visit_type" value="review" />
-              <span>Review</span>
+              <span data-i18n="review">Review</span>
             </label>
           </div>
         </div>
 
         <div class="field-group">
-          <label>Date</label>
+          <label data-i18n="dateLabel">Date</label>
           <div class="date-row">
-            <button type="button" id="today-btn" class="btn chip active">Today</button>
+            <button type="button" id="today-btn" class="btn chip active" data-i18n="todayBtn">Today</button>
             <input type="date" id="date-input" />
           </div>
           <p class="muted small" id="date-label"></p>
         </div>
 
         <div class="field-group">
-          <label>Session</label>
+          <label data-i18n="sessionLabel">Session</label>
           <div class="slot-grid" id="slot-grid">
             <button type="button" class="slot-card" data-slot="morning">
-              <div class="slot-name">Morning</div>
+              <span class="slot-icon slot-icon-morning">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"/></svg>
+              </span>
+              <div class="slot-name" data-i18n="morning">Morning</div>
               <div class="slot-count" data-field="available">--</div>
               <div class="slot-cap muted small" data-field="capacity-label">of 30 tokens</div>
             </button>
             <button type="button" class="slot-card" data-slot="evening">
-              <div class="slot-name">Evening</div>
+              <span class="slot-icon slot-icon-evening">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/></svg>
+              </span>
+              <div class="slot-name" data-i18n="evening">Evening</div>
               <div class="slot-count" data-field="available">--</div>
               <div class="slot-cap muted small" data-field="capacity-label">of 50 tokens</div>
             </button>
@@ -82,51 +132,98 @@
         </div>
 
         <p class="field-error" id="booking-error"></p>
-        <button type="button" id="confirm-btn" class="btn primary wide" disabled>Confirm Booking</button>
+        <button type="button" id="confirm-btn" class="btn primary wide" disabled data-i18n="confirmBooking">Confirm Booking</button>
       </div>
     </section>
 
     <!-- SUCCESS -->
     <section id="view-success" class="view" hidden>
-      <div class="card narrow center">
-        <div class="token-badge" id="success-token">#--</div>
-        <h2>Token Confirmed</h2>
-        <p class="muted" id="success-details"></p>
-        <div class="btn-row">
-          <button type="button" class="btn" id="success-another">Book Another</button>
-          <button type="button" class="btn primary" id="success-view">View My Appointments</button>
+      <div class="ticket">
+        <div class="ticket-head">
+          <span class="ticket-check" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 13l4 4L19 7"/></svg>
+          </span>
+          <div>
+            <div class="ticket-title" data-i18n="tokenConfirmed">Token Confirmed</div>
+            <div class="ticket-clinic">St. Dominic Ortho Clinic</div>
+          </div>
         </div>
+
+        <div class="ticket-body">
+          <div class="ticket-label" data-i18n="patientNameLabel">Patient name</div>
+          <div class="ticket-name" id="ticket-name"></div>
+
+          <div class="ticket-grid">
+            <div class="span-2">
+              <div class="ticket-label" data-i18n="dateLabel">Date</div>
+              <div class="ticket-value" id="ticket-date"></div>
+            </div>
+            <div>
+              <div class="ticket-label" data-i18n="sessionLabel">Session</div>
+              <div class="ticket-value" id="ticket-session"></div>
+            </div>
+            <div class="span-3">
+              <div class="ticket-label" data-i18n="visitTypeLabel">Visit type</div>
+              <div class="ticket-value" id="ticket-visit"></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="ticket-perforation" aria-hidden="true"></div>
+
+        <div class="ticket-stub">
+          <div class="ticket-label" data-i18n="tokenWord">Token</div>
+          <div class="ticket-token" id="ticket-token">#--</div>
+          <div class="ticket-note" data-i18n="showAtReception">Show this token at the reception</div>
+        </div>
+      </div>
+
+      <div class="btn-row ticket-actions">
+        <button type="button" class="btn primary wide" id="success-download">
+          <span class="btn-icon-inline">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg>
+          </span>
+          <span data-i18n="downloadToken">Download Token</span>
+        </button>
+        <button type="button" class="btn" id="success-another" data-i18n="bookAnother">Book Another</button>
+        <button type="button" class="btn" id="success-view" data-i18n="viewAppointments">View My Appointments</button>
       </div>
     </section>
 
     <!-- APPOINTMENTS -->
     <section id="view-appointments" class="view" hidden>
-      <div class="card">
-        <h2>My Appointments</h2>
-        <div id="appointments-list" class="appt-list"></div>
-        <p class="muted" id="appointments-empty" hidden>No appointments yet.</p>
+      <div class="page-head">
+        <h2 data-i18n="myAppointmentsTitle">My Appointments</h2>
       </div>
+      <div id="appointments-list" class="appt-list"></div>
+      <p class="muted" id="appointments-empty" hidden data-i18n="noAppointments">No appointments yet.</p>
     </section>
 
     <!-- ABOUT -->
     <section id="view-about" class="view" hidden>
+      <div class="page-head">
+        <h2 data-i18n="aboutTitle">About</h2>
+      </div>
       <div class="card">
-        <h2>About</h2>
         <div class="doctor-row">
           <img src="images/doctor.jpg" alt="Dr. K. Damodaran" class="doctor-photo" />
           <div>
             <div class="doctor-name">Dr. K. Damodaran</div>
-            <div class="muted">Orthopedic Surgeon</div>
+            <div class="muted" data-i18n="doctorSpecialty">Orthopedic Surgeon</div>
           </div>
         </div>
 
         <div class="about-info">
           <div class="about-row">
-            <span class="about-label">Address</span>
+            <span class="about-icon">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s-7-7.2-7-12a7 7 0 1 1 14 0c0 4.8-7 12-7 12z"/><circle cx="12" cy="9" r="2.5"/></svg>
+            </span>
             <span>St. Dominic Ortho Clinic, Mannarakad</span>
           </div>
           <div class="about-row">
-            <span class="about-label">Phone</span>
+            <span class="about-icon">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6.6 10.8c1.2 2.4 3.2 4.4 5.6 5.6l1.9-1.9c.3-.3.7-.4 1.1-.3 1.2.4 2.5.6 3.8.6.6 0 1 .4 1 1V20c0 .6-.4 1-1 1C10.6 21 3 13.4 3 4c0-.6.4-1 1-1h3.2c.6 0 1 .4 1 1 0 1.3.2 2.6.6 3.8.1.4 0 .8-.3 1.1L6.6 10.8z"/></svg>
+            </span>
             <span>04924-225888, 95263 15888</span>
           </div>
         </div>
@@ -135,6 +232,29 @@
 
   </main>
 
+  <nav class="bottom-nav" id="bottom-nav" hidden>
+    <button class="bottom-nav-btn active" data-view="booking">
+      <span class="bn-icon">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v1.5a1.5 1.5 0 0 0 0 3V15a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-1.5a1.5 1.5 0 0 0 0-3V9z"/><path d="M12 7v10" stroke-dasharray="2 2"/></svg>
+      </span>
+      <span data-i18n="navBooking">Book</span>
+    </button>
+    <button class="bottom-nav-btn" data-view="appointments">
+      <span class="bn-icon">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>
+      </span>
+      <span data-i18n="navAppointments">Appointments</span>
+    </button>
+    <button class="bottom-nav-btn" data-view="about">
+      <span class="bn-icon">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 10.5v5.5M12 7.5h.01"/></svg>
+      </span>
+      <span data-i18n="navAbout">About</span>
+    </button>
+  </nav>
+
+  <script src="js/shared.js"></script>
+  <script src="js/ticket-image.js"></script>
   <script src="js/app.js"></script>
 </body>
 </html>

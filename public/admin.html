@@ -2,18 +2,14 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <title>Clinic Admin &mdash; Token Queue</title>
+  <meta name="theme-color" content="#0c7c6e" />
+  <meta name="robots" content="noindex" />
+  <link rel="icon" href="/icons/favicon.ico" sizes="any" />
+  <link rel="icon" href="/icons/favicon-32.png" type="image/png" sizes="32x32" />
+  <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png" />
   <link rel="stylesheet" href="css/style.css" />
-  <style>
-    table { width: 100%; border-collapse: collapse; margin-top: 4px; }
-    th, td { text-align: left; padding: 10px 8px; border-bottom: 1px solid var(--border); font-size: 0.92rem; }
-    th { color: var(--muted); font-weight: 600; font-size: 0.8rem; text-transform: uppercase; letter-spacing: 0.02em; }
-    .summary-row { display: flex; gap: 18px; margin-bottom: 18px; flex-wrap: wrap; }
-    .summary-stat { background: var(--teal-light); border-radius: 10px; padding: 10px 16px; min-width: 100px; }
-    .summary-stat .num { font-size: 1.3rem; font-weight: 800; color: var(--teal-dark); }
-    .summary-stat .label { font-size: 0.78rem; color: var(--muted); }
-  </style>
 </head>
 <body>
   <header class="topbar">
@@ -22,24 +18,61 @@
       <span class="brand-admin-label">Admin</span>
     </div>
     <nav class="tabs" id="nav-tabs" hidden>
-      <button class="tab-btn" id="admin-logout-btn">Log Out</button>
+      <button class="tab-btn" id="admin-logout-btn">
+        <span class="btn-icon-inline">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><path d="M16 17l5-5-5-5"/><path d="M21 12H9"/></svg>
+        </span>
+        Log Out
+      </button>
     </nav>
   </header>
 
   <main class="container">
     <section id="view-admin-login" class="view card narrow">
+      <div class="success-check" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>
+      </div>
       <h1>Admin Login</h1>
       <p class="muted">Enter the clinic admin key to manage today's token queue.</p>
       <form id="admin-login-form">
         <label for="admin-key-input">Admin key</label>
         <input id="admin-key-input" type="password" required />
         <p class="field-error" id="admin-login-error"></p>
-        <button type="submit" class="btn primary">Log In</button>
+        <button type="submit" class="btn primary wide">Log In</button>
       </form>
     </section>
 
     <section id="view-admin-dash" class="view" hidden>
-      <div class="card">
+
+      <div class="hero-card admin-hero">
+        <div class="hero-top">
+          <div class="hero-avatar" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 3h6a1 1 0 0 1 1 1v1h2a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2h2V4a1 1 0 0 1 1-1z"/><path d="M9 12h6M12 9v6"/></svg>
+          </div>
+          <div class="hero-greeting">
+            <div class="hero-welcome">Admin Dashboard</div>
+            <div class="hero-phone" id="admin-hero-date"></div>
+          </div>
+        </div>
+        <div class="hero-sub">Manage today's token queue and view every booking on record.</div>
+      </div>
+
+      <div class="admin-view-switch">
+        <button type="button" class="btn chip active" data-admin-view="queue">
+          <span class="btn-icon-inline">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v1.5a1.5 1.5 0 0 0 0 3V15a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-1.5a1.5 1.5 0 0 0 0-3V9z"/></svg>
+          </span>
+          Token Queue
+        </button>
+        <button type="button" class="btn chip" data-admin-view="all">
+          <span class="btn-icon-inline">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>
+          </span>
+          All Bookings
+        </button>
+      </div>
+
+      <div id="admin-panel-queue" class="card">
         <h2>Token Queue</h2>
 
         <div class="field-group">
@@ -66,24 +99,51 @@
 
         <div class="summary-row" id="admin-summary"></div>
 
-        <table>
-          <thead>
-            <tr>
-              <th>Token</th>
-              <th>Name</th>
-              <th>Phone</th>
-              <th>Visit Type</th>
-              <th>Status</th>
-              <th></th>
-            </tr>
-          </thead>
-          <tbody id="admin-table-body"></tbody>
-        </table>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Token</th>
+                <th>Name</th>
+                <th>Phone</th>
+                <th>Visit Type</th>
+                <th>Status</th>
+                <th></th>
+              </tr>
+            </thead>
+            <tbody id="admin-table-body"></tbody>
+          </table>
+        </div>
         <p class="muted" id="admin-empty" hidden>No tokens issued for this session yet.</p>
+      </div>
+
+      <div id="admin-panel-all" class="card" hidden>
+        <h2>All Bookings</h2>
+        <p class="muted small" style="margin-top: -10px; margin-bottom: 18px;">Every booking across all dates, oldest first.</p>
+
+        <div class="summary-row" id="admin-all-summary"></div>
+
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Session</th>
+                <th>Token</th>
+                <th>Name</th>
+                <th>Phone</th>
+                <th>Visit Type</th>
+                <th>Status</th>
+              </tr>
+            </thead>
+            <tbody id="admin-all-table-body"></tbody>
+          </table>
+        </div>
+        <p class="muted" id="admin-all-empty" hidden>No bookings yet.</p>
       </div>
     </section>
   </main>
 
+  <script src="js/shared.js"></script>
   <script src="js/admin.js"></script>
 </body>
 </html>
